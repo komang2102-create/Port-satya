@@ -1,4 +1,6 @@
 'use strict';
+const LITE=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=2||innerWidth<700;
+if(LITE)document.documentElement.classList.add('lite');
 
 // Icons
 const icons=()=>{ try{ window.lucide&&lucide.createIcons(); }catch(e){} };
@@ -19,7 +21,7 @@ function updateScrollUI() {
   header.classList.toggle('scrolled', window.scrollY > 30);
   updateTimeline();
 }
-window.addEventListener('scroll', updateScrollUI, { passive: true });
+let _t=false;window.addEventListener('scroll', ()=>{ if(_t)return; _t=true; requestAnimationFrame(()=>{updateScrollUI();_t=false;}); }, { passive: true });
 updateScrollUI();
 
 // Mobile navigation
@@ -100,6 +102,7 @@ const timelineFill = document.getElementById('timelineFill');
 function updateTimeline() {
   if (!timeline || !timelineFill) return;
   const rect = timeline.getBoundingClientRect();
+  if(rect.bottom<-200||rect.top>innerHeight+200)return;
   const available = rect.height;
   const travelled = window.innerHeight * 0.72 - rect.top;
   const percentage = Math.max(0, Math.min(1, travelled / available));
@@ -111,8 +114,7 @@ const spotlight = document.getElementById('spotlight');
 let pointerX = -1000, pointerY = -1000;
 window.addEventListener('pointermove', event => {
   pointerX = event.clientX; pointerY = event.clientY;
-  spotlight.style.left = `${pointerX}px`;
-  spotlight.style.top = `${pointerY}px`;
+  if(!window._sp){window._sp=true;requestAnimationFrame(()=>{window._sp=false;spotlight.style.transform=`translate3d(${pointerX-260}px,${pointerY-260}px,0)`;spotlight.style.opacity=1;});}
   const card = event.target.closest('.tilt-card');
   if (card) {
     const rect = card.getBoundingClientRect();
@@ -122,7 +124,7 @@ window.addEventListener('pointermove', event => {
 }, { passive: true });
 
 // Lightweight 3D tilt (disabled for touch/reduced-motion devices)
-const canTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canTilt = !LITE && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (canTilt) {
   document.querySelectorAll('[data-tilt]').forEach(card => {
     card.addEventListener('pointermove', event => {
@@ -185,7 +187,8 @@ document.querySelectorAll('[data-copy]').forEach(button => {
   const canvas = document.getElementById('particleCanvas');
   const ctx = canvas.getContext('2d');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) return;
+  if (reducedMotion || LITE) return;
+  let visible=true,last=0; new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(canvas);
   let width = 0, height = 0, particles = [], dpr = Math.min(window.devicePixelRatio || 1, 1.7);
   const pointer = { x: -1000, y: -1000, active: false };
   const spacing = window.innerWidth < 650 ? 105 : 135;
@@ -194,7 +197,7 @@ document.querySelectorAll('[data-copy]').forEach(button => {
     width = rect.width; height = rect.height;
     canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(95, Math.max(28, Math.floor((width * height) / 14500)));
+    const count = Math.min(55, Math.max(22, Math.floor((width * height) / 22000)));
     particles = Array.from({ length: count }, () => ({
       x: Math.random() * width, y: Math.random() * height,
       ox: Math.random() * width, oy: Math.random() * height,
@@ -202,7 +205,9 @@ document.querySelectorAll('[data-copy]').forEach(button => {
       r: Math.random() * 1.4 + .5
     }));
   }
-  function draw() {
+  function draw(now) {
+    requestAnimationFrame(draw);
+    if(!visible||document.hidden||now-last<33)return; last=now;
     ctx.clearRect(0, 0, width, height);
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
@@ -230,7 +235,6 @@ document.querySelectorAll('[data-copy]').forEach(button => {
         }
       }
     }
-    requestAnimationFrame(draw);
   }
   canvas.addEventListener('pointermove', event => {
     const rect = canvas.getBoundingClientRect();
@@ -238,7 +242,7 @@ document.querySelectorAll('[data-copy]').forEach(button => {
   }, { passive: true });
   canvas.addEventListener('pointerleave', () => { pointer.active = false; });
   window.addEventListener('resize', resize, { passive: true });
-  resize(); draw();
+  resize(); requestAnimationFrame(draw);
 })();
 
 // ---- Enhancements ----
