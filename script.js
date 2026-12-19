@@ -22,7 +22,6 @@ function updateScrollUI() {
   updateTimeline();
 }
 let _t=false;window.addEventListener('scroll', ()=>{ if(_t)return; _t=true; requestAnimationFrame(()=>{updateScrollUI();_t=false;}); }, { passive: true });
-updateScrollUI();
 
 // Mobile navigation
 const menuToggle = document.getElementById('menuToggle');
@@ -262,3 +261,5 @@ navAs.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));s&&secO
 if(canTilt){addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);document.documentElement.style.setProperty('--px',x.toFixed(3));document.documentElement.style.setProperty('--py',y.toFixed(3));},{passive:true});}
 // Ripple on buttons
 document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>{const r=b.getBoundingClientRect(),s=document.createElement('i');s.className='ripple';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';b.appendChild(s);setTimeout(()=>s.remove(),700);}));
+
+updateScrollUI(); // run after all variables exist
