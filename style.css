@@ -62,3 +62,29 @@ html{overflow-x:hidden}img{max-width:100%}
 @media(max-width:900px){.section-pad{padding:85px 0}.hero{padding-top:130px;min-height:auto}.hero-visual{height:430px}.orbit-one{width:340px}.orbit-two{width:400px}}
 @media(max-width:680px){.container{width:calc(100% - 32px)}.hero-title{letter-spacing:-2px}.chip-excel{left:0}.chip-finance{right:0}.marquee{margin-bottom:45px}}
 @media(prefers-reduced-motion:reduce){.aurora i,.marquee-track,.hero-glass-card,.hero-glass-card:after,.orbit{animation:none!important}.skill-list>*,.timeline-tags>*,.about-tags>*,.favorite-courses span{opacity:1;transform:none}}
+
+/* ===== Performance pass ===== */
+/* no blur filter on reveal (very costly) - fade + slide only */
+.reveal{filter:none!important;will-change:opacity,transform}.reveal.visible{will-change:auto}
+/* aurora: cheap radial gradients instead of 90px blur + blend modes */
+.aurora i{filter:none;mix-blend-mode:normal;opacity:1;animation:none;transform:none;will-change:auto}
+.aurora i:nth-child(1){background:radial-gradient(circle,rgba(16,185,129,.20),transparent 65%)}
+.aurora i:nth-child(2){background:radial-gradient(circle,rgba(14,116,144,.18),transparent 65%)}
+.aurora i:nth-child(3){background:radial-gradient(circle,rgba(180,83,9,.12),transparent 65%)}
+.aurora{animation:auroraShift 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes auroraShift{to{transform:translate3d(2.5vmax,2vmax,0) scale(1.05)}}
+/* rotating border only while hovered */
+.hero-glass-card:after{animation-play-state:paused}.hero-glass-card:hover:after{animation-play-state:running}
+.hero-glass-card{backdrop-filter:none;background:linear-gradient(145deg,rgba(22,39,53,.92),rgba(9,17,29,.9))}
+.float-chip{backdrop-filter:none;background:rgba(14,25,38,.95)}
+.site-header.scrolled{backdrop-filter:blur(10px)}
+.spotlight{will-change:transform;left:0!important;top:0!important}
+.hero-glass-card,.float-chip,.orbit,.marquee-track{will-change:transform}
+.timeline-item,.skill-card,.award-card,.education-card{contain:layout paint}
+/* offscreen sections skip rendering work */
+.section,.contact-section{content-visibility:auto;contain-intrinsic-size:auto 700px}
+/* lite mode for weak devices / phones */
+.lite .aurora,.lite .spotlight,.lite #particleCanvas,.lite .orbit{display:none!important}
+.lite .hero-glass-card,.lite .float-chip{animation:none}
+.lite .marquee-track{animation-duration:48s}
+.lite .tilt-card:before{display:none}
