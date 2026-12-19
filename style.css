@@ -8,7 +8,7 @@
 
 /* ===== Enhancement layer: colour system, aurora, glow, motion ===== */
 :root{--cyan:#22d3ee;--violet:#8b5cf6;--grad:linear-gradient(120deg,#10b981,#22d3ee 45%,#f59e0b);--px:0;--py:0}
-body:not(.ready) .site-header,body:not(.ready) main{opacity:0}
+.js body:not(.ready) .site-header,.js body:not(.ready) main{opacity:0}
 .site-header,main{transition:opacity .8s ease}
 .aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.28;mix-blend-mode:screen;animation:drift 22s ease-in-out infinite alternate;transform:translate(calc(var(--px)*40px),calc(var(--py)*40px))}
@@ -88,3 +88,13 @@ html{overflow-x:hidden}img{max-width:100%}
 .lite .hero-glass-card,.lite .float-chip{animation:none}
 .lite .marquee-track{animation-duration:48s}
 .lite .tilt-card:before{display:none}
+
+/* Monogram card (no photos) */
+.profile-monogram-fb{font-size:120px;background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(34,211,238,.09),rgba(245,158,11,.16));border:1px solid rgba(255,255,255,.1);text-shadow:0 0 50px rgba(16,185,129,.35);animation:gradPulse 6s ease-in-out infinite alternate}
+@keyframes gradPulse{to{filter:hue-rotate(-25deg) brightness(1.12)}}
+@media(max-width:680px){.profile-monogram-fb{inset:52px 18px 86px;font-size:96px}}
+
+/* Fail-safe: page must show even if JS never runs */
+html:not(.js) .reveal,html:not(.js) .skill-list>*,html:not(.js) .timeline-tags>*,html:not(.js) .about-tags>*,html:not(.js) .favorite-courses span{opacity:1!important;transform:none!important}
+.preloader{animation:pdone .5s ease 3s forwards}
+@keyframes pdone{to{opacity:0;visibility:hidden}}
